@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Couleur principale : vert sobre et rassurant. Positif / négatif / écart
+   ont des couleurs fixes, toujours accompagnées d'un signe ou d'un texte. */
+@theme {
+  --color-marque: #047857;
+  --color-marque-fonce: #065f46;
+  --color-positif: #15803d;
+  --color-negatif: #b91c1c;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

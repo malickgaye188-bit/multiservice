@@ -1,0 +1,10 @@
+# --- Cœur ---
+Django>=5.2,<5.3            # Framework web (version LTS, supportée jusqu'en 2028)
+djangorestframework>=3.16,<3.19  # API REST consommée par React
+psycopg[binary]>=3.2,<4     # Pilote PostgreSQL (Supabase)
+dj-database-url>=2.3,<4     # Lit DATABASE_URL (format fourni par Supabase / Render)
+python-dotenv>=1.0,<2       # Charge le fichier .env en local
+django-cors-headers>=4.6,<5 # Autorise le front React (autre domaine) à appeler l'API
+# --- Production (Render) ---
+gunicorn>=23,<24            # Serveur d'application
+whitenoise>=6.8,<7          # Sert les fichiers statiques de l'admin Django
