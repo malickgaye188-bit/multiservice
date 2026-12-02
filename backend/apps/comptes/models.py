@@ -46,6 +46,14 @@ class Utilisateur(AbstractUser):
         verbose_name="point de vente",
     )
 
+    # --- Double authentification (TOTP, codes à 6 chiffres type Google Authenticator) ---
+    # Secret partagé avec l'application d'authentification du téléphone. Il n'est
+    # jamais renvoyé par l'API une fois la double authentification activée.
+    totp_secret = models.CharField("secret 2FA", max_length=64, blank=True)
+    totp_active = models.BooleanField("double authentification activée", default=False)
+    # Dernier « pas de 30 s » utilisé : empêche de rejouer deux fois le même code.
+    totp_dernier_pas = models.BigIntegerField(null=True, blank=True)
+
     objects = GestionnaireUtilisateurs()
 
     class Meta:
@@ -75,3 +83,25 @@ class Utilisateur(AbstractUser):
 
     def __str__(self) -> str:
         return self.get_full_name() or self.username
+
+
+class TentativeConnexion(models.Model):
+    """
+    Chaque tentative de connexion (réussie ou non) est enregistrée.
+    Sert à bloquer temporairement un identifiant après trop d'échecs
+    (protection contre la devinette de mots de passe) et à l'audit.
+    """
+
+    identifiant = models.CharField(max_length=150)
+    adresse_ip = models.GenericIPAddressField("adresse IP", null=True, blank=True)
+    reussie = models.BooleanField(default=False)
+    cree_le = models.DateTimeField("date", auto_now_add=True)
+
+    class Meta:
+        db_table = "tentatives_connexion"
+        verbose_name = "tentative de connexion"
+        verbose_name_plural = "tentatives de connexion"
+        indexes = [models.Index(fields=["identifiant", "cree_le"])]
+
+    def __str__(self) -> str:
+        return f"{self.identifiant} {'OK' if self.reussie else 'échec'} {self.cree_le:%d/%m/%Y %H:%M}"

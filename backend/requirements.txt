@@ -8,3 +8,4 @@ django-cors-headers>=4.6,<5 # Autorise le front React (autre domaine) à appeler
 # --- Production (Render) ---
 gunicorn>=23,<24            # Serveur d'application
 whitenoise>=6.8,<7          # Sert les fichiers statiques de l'admin Django
+qrcode>=8,<9               # QR code de la double authentification (SVG, sans dépendance image)

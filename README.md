@@ -87,9 +87,21 @@ python manage.py runserver
 
 Vérification : http://localhost:8000/api/sante/ doit répondre `{"statut": "ok", ...}`.
 
-Comptes de démonstration (mot de passe `Demo-Senegal-2026`) : `admin`, `gerant`,
-`awa`, `moussa`. Interface d'administration de secours :
-http://localhost:8000/django-admin/
+Comptes de démonstration (mot de passe `Demo-Senegal-2026`) :
+
+| Identifiant | Rôle |
+|---|---|
+| `admin` | Administrateur : à la 1re connexion, scannez le QR code avec Google Authenticator |
+| `gerant` | Gérant de la Boutique principale |
+| `awa`, `moussa` | Employés (caissiers) |
+
+Interface d'administration de secours (local uniquement) : http://localhost:8000/django-admin/
+
+Administrateur qui a perdu son téléphone :
+
+```bash
+python manage.py reinitialiser_2fa admin
+```
 
 ### 3. Application React
 
@@ -107,7 +119,7 @@ npm install
 npm run dev
 ```
 
-Ouvrez http://localhost:5173 : la page affiche « API et base de données joignables ».
+Ouvrez http://localhost:5173 et connectez-vous avec un compte de démonstration.
 
 ## Tests et qualité
 
@@ -127,4 +139,6 @@ cd backend && .venv/bin/ruff check .
 3. Tous les montants sont des entiers en francs CFA.
 4. Aucun code PIN client ni identifiant d'opérateur n'est stocké.
 
-Le détail se trouve dans [docs/conception/modele-donnees.md](docs/conception/modele-donnees.md).
+Le détail se trouve dans :
+- [docs/conception/modele-donnees.md](docs/conception/modele-donnees.md)
+- [docs/conception/securite-et-roles.md](docs/conception/securite-et-roles.md)

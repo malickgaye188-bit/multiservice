@@ -9,3 +9,9 @@ export function formatMontant(montant) {
 export function formatDate(iso) {
   return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Dakar' }).format(new Date(iso))
 }
+
+/** "+221771234567" -> "+221 77 123 45 67" (affichage uniquement). */
+export function formatTelephone(tel) {
+  const m = /^\+221(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(tel ?? '')
+  return m ? `+221 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : tel
+}

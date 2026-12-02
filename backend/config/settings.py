@@ -174,6 +174,33 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # --------------------------------------------------------------------------
+# Sessions et connexion
+# --------------------------------------------------------------------------
+# Déconnexion automatique après N minutes SANS activité : le délai est
+# repoussé à chaque requête (SESSION_SAVE_EVERY_REQUEST).
+DUREE_INACTIVITE_MINUTES = int(os.environ.get("DUREE_INACTIVITE_MINUTES", "30"))
+SESSION_COOKIE_AGE = DUREE_INACTIVITE_MINUTES * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_HTTPONLY = True  # JavaScript ne peut pas lire le cookie de session
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = False  # React doit lire le jeton CSRF pour le renvoyer
+
+# Limitation des tentatives de connexion
+CONNEXION_MAX_ECHECS = int(os.environ.get("CONNEXION_MAX_ECHECS", "5"))
+CONNEXION_BLOCAGE_MINUTES = int(os.environ.get("CONNEXION_BLOCAGE_MINUTES", "15"))
+
+# Double authentification obligatoire pour l'administrateur
+ADMIN_2FA_OBLIGATOIRE = env_bool("ADMIN_2FA_OBLIGATOIRE", True)
+
+# L'interface /django-admin/ ne passe pas par la double authentification :
+# elle est donc DÉSACTIVÉE par défaut en production.
+DJANGO_ADMIN_ACTIF = env_bool("DJANGO_ADMIN_ACTIF", DEBUG)
+
+# Derrière le proxy de Render, l'IP réelle du client est dans X-Forwarded-For.
+DERRIERE_PROXY = env_bool("DERRIERE_PROXY", False)
+
+# --------------------------------------------------------------------------
 # Paramètres métier
 # --------------------------------------------------------------------------
 # Devise unique : franc CFA (XOF). Tous les montants sont des ENTIERS.
