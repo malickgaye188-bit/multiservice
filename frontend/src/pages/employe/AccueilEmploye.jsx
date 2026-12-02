@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/contexte'
 import { Bouton, Carte, ChampMontant, Message, PastilleService } from '../../composants/ui'
 import { api } from '../../lib/api'
 import { formatHeure, formatMontant } from '../../lib/format'
+import { FormulaireCloture, ResultatCloture } from './ClotureCaisse'
 import SaisieOperation from './SaisieOperation'
 
 function OuvertureCaisse({ onOuverte }) {
@@ -36,6 +37,7 @@ export default function AccueilEmploye() {
   const [services, setServices] = useState([])
   const [operations, setOperations] = useState([])
   const [erreur, setErreur] = useState('')
+  const [ecartsCloture, setEcartsCloture] = useState(null)
 
   const charger = useCallback(async () => {
     try {
@@ -50,6 +52,7 @@ export default function AccueilEmploye() {
     Promise.resolve().then(charger)
   }, [charger])
 
+  if (ecartsCloture) return <ResultatCloture ecarts={ecartsCloture} onContinuer={() => { setEcartsCloture(null); charger() }} />
   if (!caisse) return <p className="text-slate-500">{erreur || 'Chargement…'}</p>
   if (!caisse.session) return <OuvertureCaisse onOuverte={charger} />
 
@@ -104,6 +107,8 @@ export default function AccueilEmploye() {
           </ul>
         )}
       </Carte>
+
+      <FormulaireCloture services={services} onCloturee={setEcartsCloture} />
     </div>
   )
 }

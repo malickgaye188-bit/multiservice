@@ -8,7 +8,9 @@ import Coquille from './composants/Coquille'
 import AccesRefuse from './pages/AccesRefuse'
 import Compte from './pages/Compte'
 import Connexion from './pages/Connexion'
+import Bilans from './pages/admin/Bilans'
 import Clients from './pages/admin/Clients'
+import Controles from './pages/admin/Controles'
 import Employes from './pages/admin/Employes'
 import Operations from './pages/admin/Operations'
 import Services from './pages/admin/Services'
@@ -45,6 +47,8 @@ export default function App() {
                 <Route path="/admin/employes" element={<Employes />} />
                 <Route path="/admin/operations" element={<Operations />} />
                 <Route path="/admin/clients" element={<Clients />} />
+                <Route path="/admin/bilans" element={<Bilans />} />
+                <Route path="/admin/controles" element={<Controles />} />
               </Route>
 
               <Route element={<Protege roles={['ADMIN']} />}>

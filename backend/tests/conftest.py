@@ -12,6 +12,17 @@ from apps.comptes.models import Role, Utilisateur
 from apps.referentiel.models import PointDeVente, Service, SoldeDepart
 
 
+@pytest.fixture(autouse=True)
+def hachage_rapide(settings):
+    """
+    En production, un mot de passe est haché avec PBKDF2 (1 million d'itérations :
+    lent EXPRÈS, pour freiner les attaques). En test, on prend un hachage rapide
+    pour que la suite s'exécute vite. Le vrai hachage est vérifié dans
+    test_etape1_schema.py::test_mot_de_passe_hache.
+    """
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
 @pytest.fixture
 def pdv(db):
     return PointDeVente.objects.create(nom="Boutique test")

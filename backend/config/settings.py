@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "apps.credits",  # clients, prêts, remboursements
     "apps.controle",  # contrôles de caisse, clôtures, alertes
     "apps.audit",  # journal d'audit
+    "apps.bilans",  # bilans automatiques et exports (aucune table : tout est recalculé)
 ]
 
 MIDDLEWARE = [

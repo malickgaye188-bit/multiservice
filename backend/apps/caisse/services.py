@@ -10,6 +10,8 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.audit.services import journaliser
+from apps.controle.calculs import lignes_ecart
+from apps.controle.models import Alerte, Controle, NiveauAlerte, TypeAlerte
 from apps.controle.services import verifier_periode_ouverte
 
 from . import calculs
@@ -182,3 +184,61 @@ def annuler_operation(
     op.save()
     journaliser(request, "ANNULATION", "operations", op.pk, ancienne=avant, nouvelle=instantane_operation(op))
     return op
+
+
+@transaction.atomic
+def cloturer_session(utilisateur, cash_compte: int, soldes: list[dict], commentaire: str = "", request=None):
+    """
+    Clôture de caisse par l'employé :
+      1. il saisit le cash qu'il a COMPTÉ et, s'il les a relevés, les soldes réels des services ;
+      2. on enregistre ces constats (table controles) et on ferme la session ;
+      3. on calcule les écarts ; tout écart non nul crée une alerte pour l'administrateur.
+    Renvoie (session, lignes d'écart).
+    """
+    session = session_ouverte(utilisateur)
+    if session is None:
+        raise ErreurMetier("Aucune caisse ouverte à clôturer.")
+    session = SessionCaisse.objects.select_for_update().get(pk=session.pk)
+
+    services_vus = set()
+    for ligne in soldes:
+        service = ligne["service"]
+        if service.pk in services_vus:
+            raise ErreurMetier(f"Le service {service.nom} est saisi deux fois.")
+        services_vus.add(service.pk)
+
+    Controle.objects.create(
+        session_caisse=session, service=None, montant_reel=cash_compte, commentaire=commentaire, saisi_par=utilisateur
+    )
+    for ligne in soldes:
+        Controle.objects.create(
+            session_caisse=session, service=ligne["service"], montant_reel=ligne["montant"], saisi_par=utilisateur
+        )
+    session.statut = StatutSession.CLOTUREE
+    session.fermee_le = timezone.now()
+    session.save(update_fields=["statut", "fermee_le"])
+
+    lignes = lignes_ecart(session)
+    nom = utilisateur.get_full_name() or utilisateur.username
+    for ligne in lignes:
+        if ligne["ecart"] == 0:
+            continue
+        signe = "+" if ligne["ecart"] > 0 else "−"
+        montant = f"{abs(ligne['ecart']):,}".replace(",", " ")
+        Alerte.objects.create(
+            point_de_vente=session.point_de_vente,
+            type=TypeAlerte.ECART_CAISSE,
+            niveau=NiveauAlerte.CRITIQUE if ligne["ecart"] < 0 else NiveauAlerte.ATTENTION,
+            message=f"Écart de {signe} {montant} F CFA sur {ligne['cible']} à la clôture de {nom}.",
+            session_caisse=session,
+            employe=utilisateur,
+            service_id=ligne["service"],
+        )
+    journaliser(
+        request,
+        "CLOTURE_CAISSE",
+        "sessions_caisse",
+        session.pk,
+        nouvelle={"ecarts": {ligne["cible"]: ligne["ecart"] for ligne in lignes}},
+    )
+    return session, lignes

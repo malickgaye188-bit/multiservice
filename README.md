@@ -29,7 +29,8 @@ multiservice/
 │   │   ├── caisse/          sessions de caisse, registre des opérations
 │   │   ├── credits/         clients, prêts, remboursements
 │   │   ├── controle/        contrôles de caisse, clôtures, alertes
-│   │   └── audit/           journal d'audit
+│   │   ├── audit/           journal d'audit
+│   │   └── bilans/          bilans automatiques, exports PDF/Excel (aucune table)
 │   └── tests/               tests automatiques (pytest)
 ├── frontend/                application React
 └── docs/                    dossier de conception, captures
@@ -144,3 +145,4 @@ Le détail se trouve dans :
 - [docs/conception/securite-et-roles.md](docs/conception/securite-et-roles.md)
 - [docs/conception/operations-et-calculs.md](docs/conception/operations-et-calculs.md)
 - [docs/conception/credits-clients.md](docs/conception/credits-clients.md)
+- [docs/conception/bilans-et-clotures.md](docs/conception/bilans-et-clotures.md)

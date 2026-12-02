@@ -9,3 +9,5 @@ django-cors-headers>=4.6,<5 # Autorise le front React (autre domaine) à appeler
 gunicorn>=23,<24            # Serveur d'application
 whitenoise>=6.8,<7          # Sert les fichiers statiques de l'admin Django
 qrcode>=8,<9               # QR code de la double authentification (SVG, sans dépendance image)
+reportlab>=4.2,<5           # Export des bilans en PDF (pur Python)
+openpyxl>=3.1,<4            # Export des bilans en Excel (.xlsx)

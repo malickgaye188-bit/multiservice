@@ -12,6 +12,8 @@ const MENUS = {
   GERANT: [
     { vers: '/admin', libelle: 'Tableau de bord', fin: true },
     { vers: '/admin/operations', libelle: 'Transactions' },
+    { vers: '/admin/bilans', libelle: 'Bilans' },
+    { vers: '/admin/controles', libelle: 'Contrôles' },
     { vers: '/admin/clients', libelle: 'Clients et prêts' },
     { vers: '/admin/employes', libelle: 'Employés' },
     { vers: '/compte', libelle: 'Mon compte' },
@@ -19,6 +21,8 @@ const MENUS = {
   ADMIN: [
     { vers: '/admin', libelle: 'Tableau de bord', fin: true },
     { vers: '/admin/operations', libelle: 'Transactions' },
+    { vers: '/admin/bilans', libelle: 'Bilans' },
+    { vers: '/admin/controles', libelle: 'Contrôles' },
     { vers: '/admin/clients', libelle: 'Clients et prêts' },
     { vers: '/admin/services', libelle: 'Services' },
     { vers: '/admin/employes', libelle: 'Employés' },

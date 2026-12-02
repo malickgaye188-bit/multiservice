@@ -27,6 +27,7 @@ from .erreurs import ConfirmationRequise, ErreurMetier
 from .models import Operation
 from .serializers import (
     AnnulationSerializer,
+    ClotureCaisseSerializer,
     OperationSerializer,
     OuvertureSessionSerializer,
     SaisieOperationSerializer,
@@ -75,6 +76,24 @@ class OuvrirCaisseView(APIView):
         except ErreurMetier as e:
             return reponse_erreur_metier(e)
         return Response(SessionSerializer(session).data, status=status.HTTP_201_CREATED)
+
+
+class CloturerCaisseView(APIView):
+    """L'employé compte sa caisse, relève ses soldes, et ferme sa session."""
+
+    permission_classes = [EstConnecte]
+
+    def post(self, request):
+        donnees = ClotureCaisseSerializer(data=request.data)
+        donnees.is_valid(raise_exception=True)
+        d = donnees.validated_data
+        try:
+            session, lignes = services.cloturer_session(
+                request.user, d["cash_compte"], d["soldes"], d["commentaire"], request
+            )
+        except ErreurMetier as e:
+            return reponse_erreur_metier(e)
+        return Response({"session": SessionSerializer(session).data, "ecarts": lignes})
 
 
 class Pagination(PageNumberPagination):

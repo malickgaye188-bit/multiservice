@@ -57,6 +57,19 @@ class SaisieOperationSerializer(serializers.Serializer):
         return donnees
 
 
+class SoldeConstateSerializer(serializers.Serializer):
+    service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.filter(actif=True))
+    montant = serializers.IntegerField(min_value=0, max_value=MONTANT_MAX)
+
+
+class ClotureCaisseSerializer(serializers.Serializer):
+    """Ce que l'employé a constaté en fin de journée."""
+
+    cash_compte = serializers.IntegerField(min_value=0, max_value=MONTANT_MAX)
+    soldes = SoldeConstateSerializer(many=True, required=False, default=list)
+    commentaire = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+
+
 class AnnulationSerializer(serializers.Serializer):
     motif = serializers.CharField(min_length=5, max_length=500)
 
@@ -109,5 +122,5 @@ class SessionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SessionCaisse
-        fields = ["id", "point_de_vente", "point_de_vente_nom", "caisse_ouverture", "ouverte_le", "statut"]
+        fields = ["id", "point_de_vente", "point_de_vente_nom", "caisse_ouverture", "ouverte_le", "fermee_le", "statut"]
         read_only_fields = fields

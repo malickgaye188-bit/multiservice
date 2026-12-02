@@ -44,9 +44,13 @@ def test_employe_sans_point_de_vente_refuse(db):
         Utilisateur.objects.create_user("perdu", password="x-Motdepasse-1", role=Role.EMPLOYE)
 
 
-def test_mot_de_passe_hache(employe):
-    assert employe.password.startswith(("pbkdf2_", "argon2", "bcrypt", "scrypt"))
-    assert "x-Motdepasse-1" not in employe.password
+def test_mot_de_passe_hache(pdv, settings):
+    # Réglage de production (le conftest accélère le hachage pour les autres tests).
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+    u = Utilisateur.objects.create_user("hache", password="x-Motdepasse-1", role=Role.EMPLOYE, point_de_vente=pdv)
+    assert u.password.startswith("pbkdf2_sha256$")
+    assert "x-Motdepasse-1" not in u.password
+    assert u.check_password("x-Motdepasse-1")
 
 
 # ---------- Montants -------------------------------------------------------------
