@@ -9,6 +9,8 @@ import AccesRefuse from './pages/AccesRefuse'
 import Compte from './pages/Compte'
 import Connexion from './pages/Connexion'
 import Employes from './pages/admin/Employes'
+import Operations from './pages/admin/Operations'
+import Services from './pages/admin/Services'
 import TableauDeBord from './pages/admin/TableauDeBord'
 import AccueilEmploye from './pages/employe/AccueilEmploye'
 
@@ -38,6 +40,11 @@ export default function App() {
               <Route element={<Protege roles={['ADMIN', 'GERANT']} />}>
                 <Route path="/admin" element={<TableauDeBord />} />
                 <Route path="/admin/employes" element={<Employes />} />
+                <Route path="/admin/operations" element={<Operations />} />
+              </Route>
+
+              <Route element={<Protege roles={['ADMIN']} />}>
+                <Route path="/admin/services" element={<Services />} />
               </Route>
             </Route>
           </Route>

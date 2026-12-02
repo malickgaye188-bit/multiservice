@@ -17,6 +17,8 @@ def sante(request):
 urlpatterns = [
     path("api/sante/", sante, name="sante"),
     path("api/", include("apps.comptes.urls")),
+    path("api/", include("apps.referentiel.urls")),
+    path("api/", include("apps.caisse.urls")),
 ]
 
 # Interface d'administration Django de secours : sans double authentification,

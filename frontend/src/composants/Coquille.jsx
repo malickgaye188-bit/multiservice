@@ -10,11 +10,14 @@ const MENUS = {
   ],
   GERANT: [
     { vers: '/admin', libelle: 'Tableau de bord', fin: true },
+    { vers: '/admin/operations', libelle: 'Transactions' },
     { vers: '/admin/employes', libelle: 'Employés' },
     { vers: '/compte', libelle: 'Mon compte' },
   ],
   ADMIN: [
     { vers: '/admin', libelle: 'Tableau de bord', fin: true },
+    { vers: '/admin/operations', libelle: 'Transactions' },
+    { vers: '/admin/services', libelle: 'Services' },
     { vers: '/admin/employes', libelle: 'Employés' },
     { vers: '/compte', libelle: 'Mon compte' },
   ],
