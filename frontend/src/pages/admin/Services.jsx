@@ -126,7 +126,7 @@ function MouvementService({ service, pointsDeVente, onFini }) {
   }
   return (
     <form onSubmit={(e) => { e.preventDefault(); envoyer(false) }} className="space-y-3">
-      <p className="text-sm text-slate-600">Ces mouvements changent le solde du service, pas la caisse.</p>
+      <p className="text-sm text-slate-600">Approvisionner : le cash de la caisse paie le rechargement du service. Rapatrier : l&apos;argent du service revient en cash.</p>
       <div className="grid grid-cols-2 gap-2">
         {[['APPRO', 'Approvisionner (+)'], ['RAPATRIEMENT', 'Rapatrier (−)']].map(([v, l]) => (
           <button key={v} type="button" aria-pressed={type === v} onClick={() => setType(v)}

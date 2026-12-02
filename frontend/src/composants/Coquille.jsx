@@ -5,18 +5,21 @@ import { useAuth } from '../auth/contexte'
 
 const MENUS = {
   EMPLOYE: [
-    { vers: '/caisse', libelle: 'Ma caisse' },
+    { vers: '/caisse', libelle: 'Ma caisse', fin: true },
+    { vers: '/caisse/prets', libelle: 'Prêts' },
     { vers: '/compte', libelle: 'Mon compte' },
   ],
   GERANT: [
     { vers: '/admin', libelle: 'Tableau de bord', fin: true },
     { vers: '/admin/operations', libelle: 'Transactions' },
+    { vers: '/admin/clients', libelle: 'Clients et prêts' },
     { vers: '/admin/employes', libelle: 'Employés' },
     { vers: '/compte', libelle: 'Mon compte' },
   ],
   ADMIN: [
     { vers: '/admin', libelle: 'Tableau de bord', fin: true },
     { vers: '/admin/operations', libelle: 'Transactions' },
+    { vers: '/admin/clients', libelle: 'Clients et prêts' },
     { vers: '/admin/services', libelle: 'Services' },
     { vers: '/admin/employes', libelle: 'Employés' },
     { vers: '/compte', libelle: 'Mon compte' },

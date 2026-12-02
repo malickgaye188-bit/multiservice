@@ -54,6 +54,7 @@ class CaisseView(APIView):
                 "caisse_theorique": calculs.caisse_session(session),
                 "commissions": sum(t["commissions"] for t in calculs.totaux_par_service(operations)),
                 "par_service": calculs.totaux_par_service(operations),
+                **calculs.totaux_credits(operations),
             }
         )
 

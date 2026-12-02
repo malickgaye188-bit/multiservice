@@ -143,3 +143,4 @@ Le détail se trouve dans :
 - [docs/conception/modele-donnees.md](docs/conception/modele-donnees.md)
 - [docs/conception/securite-et-roles.md](docs/conception/securite-et-roles.md)
 - [docs/conception/operations-et-calculs.md](docs/conception/operations-et-calculs.md)
+- [docs/conception/credits-clients.md](docs/conception/credits-clients.md)

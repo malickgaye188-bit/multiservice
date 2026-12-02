@@ -78,14 +78,16 @@ class TypeOperation(models.TextChoices):
 # C'est la traduction directe des règles de calcul du cahier des charges :
 #   Dépôt   : le client donne du cash   -> caisse +, service -
 #   Retrait : le client reçoit du cash  -> caisse -, service +
-#   Approvisionnement / rapatriement    -> seul le solde du service bouge
+#   Approvisionnement : la boutique paie le rechargement du service avec le cash
+#                       de la caisse -> caisse -, service +  (choix validé par le client)
+#   Rapatriement      : l'argent du service revient en cash -> caisse +, service -
 #   Prêt : sort de la caisse (ce n'est pas une dépense) ; Remboursement : y rentre
 # La commission, elle, s'ajoute toujours à la caisse et constitue le bénéfice.
 EFFETS = {
     TypeOperation.DEPOT: (+1, -1),
     TypeOperation.RETRAIT: (-1, +1),
-    TypeOperation.APPROVISIONNEMENT: (0, +1),
-    TypeOperation.RAPATRIEMENT: (0, -1),
+    TypeOperation.APPROVISIONNEMENT: (-1, +1),
+    TypeOperation.RAPATRIEMENT: (+1, -1),
     TypeOperation.PRET: (-1, 0),
     TypeOperation.REMBOURSEMENT: (+1, 0),
 }

@@ -7,6 +7,10 @@ Formules du cahier des charges (section 6) :
                                    + approvisionnements − rapatriements
     Caisse théorique             = caisse de départ + dépôts − retraits + commissions
                                    − prêts + remboursements
+                                   − approvisionnements + rapatriements   (*)
+
+(*) Ajout validé avec le propriétaire : la boutique paie l'approvisionnement
+    d'un service avec le cash de la caisse (et le rapatriement y revient).
 
 Chaque type d'opération a un signe (+1, −1 ou 0) sur la caisse et sur le service
 (voir EFFETS dans models.py). On fait donc faire la somme pondérée à PostgreSQL
@@ -128,3 +132,12 @@ def totaux_par_service(operations) -> list[dict]:
         }
         for ligne in lignes
     ]
+
+
+def totaux_credits(operations) -> dict:
+    """Prêts accordés et remboursements encaissés (non annulés) sur un ensemble d'opérations."""
+    v = VALIDEES
+    return operations.aggregate(
+        prets=Coalesce(Sum("montant", filter=v & Q(type=TypeOperation.PRET)), 0),
+        remboursements=Coalesce(Sum("montant", filter=v & Q(type=TypeOperation.REMBOURSEMENT)), 0),
+    )

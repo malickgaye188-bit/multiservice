@@ -117,6 +117,12 @@ def enregistrer_operation(utilisateur, donnees: dict, request=None) -> tuple[Ope
             avertissements.append(
                 f"Le solde {service.nom} deviendrait négatif ({solde_apres:,} F CFA).".replace(",", " ")
             )
+        if type_op == TypeOperation.APPROVISIONNEMENT:
+            caisse_apres = calculs.caisse_point_de_vente(pdv) - montant
+            if caisse_apres < 0:
+                avertissements.append(
+                    f"La caisse du point de vente deviendrait négative ({caisse_apres:,} F CFA).".replace(",", " ")
+                )
         if session is not None and type_op == TypeOperation.RETRAIT:
             caisse_apres = calculs.caisse_session(session) - montant + commission
             if caisse_apres < 0:
@@ -150,9 +156,13 @@ def enregistrer_operation(utilisateur, donnees: dict, request=None) -> tuple[Ope
 
 
 @transaction.atomic
-def annuler_operation(operation: Operation, utilisateur, motif: str, request=None) -> Operation:
+def annuler_operation(
+    operation: Operation, utilisateur, motif: str, request=None, depuis_fiche_credit: bool = False
+) -> Operation:
     """
     Annulation motivée : l'opération reste visible mais sort de tous les calculs.
+    Les prêts et remboursements s'annulent depuis leur propre parcours
+    (depuis_fiche_credit=True), qui vérifie d'abord leurs règles propres.
     """
     op = Operation.objects.select_for_update().get(pk=operation.pk)
     if op.statut == StatutOperation.ANNULEE:
@@ -160,7 +170,7 @@ def annuler_operation(operation: Operation, utilisateur, motif: str, request=Non
     motif = (motif or "").strip()
     if len(motif) < 5:
         raise ErreurMetier("Indiquez un motif d'annulation (5 caractères minimum).")
-    if op.type in (TypeOperation.PRET, TypeOperation.REMBOURSEMENT):
+    if op.type in (TypeOperation.PRET, TypeOperation.REMBOURSEMENT) and not depuis_fiche_credit:
         raise ErreurMetier("Un prêt ou un remboursement s'annule depuis la fiche du client.")
     verifier_periode_ouverte(op.point_de_vente, timezone.localtime(op.date_operation).date())
 

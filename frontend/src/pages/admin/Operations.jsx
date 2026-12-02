@@ -6,7 +6,10 @@ import { formatDateHeure, formatMontant, formatSigne, formatTelephone } from '..
 
 const aujourdhui = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Dakar' }).format(new Date())
 const FILTRES_DEPART = { du: aujourdhui(), au: aujourdhui(), employe: '', service: '', type: '', statut: '', recherche: '' }
-const TYPES = [['DEPOT', 'Dépôt'], ['RETRAIT', 'Retrait'], ['APPRO', 'Approvisionnement'], ['RAPATRIEMENT', 'Rapatriement']]
+const TYPES = [
+  ['DEPOT', 'Dépôt'], ['RETRAIT', 'Retrait'], ['APPRO', 'Approvisionnement'], ['RAPATRIEMENT', 'Rapatriement'],
+  ['PRET', 'Prêt'], ['REMBOURSEMENT', 'Remboursement'],
+]
 
 function Selecteur({ id, libelle, valeur, onChange, options }) {
   return (
@@ -105,7 +108,7 @@ export default function Operations() {
               className={`flex w-full items-center justify-between gap-3 rounded-xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 hover:ring-marque ${o.statut === 'ANNULEE' ? 'opacity-60' : ''}`}>
               <span className="min-w-0 text-sm">
                 <span className="block font-semibold">
-                  <PastilleService nom={`${o.type_libelle} · ${o.service_nom}`} couleur={o.service_couleur} />
+                  <PastilleService nom={o.service_nom ? `${o.type_libelle} · ${o.service_nom}` : `${o.type_libelle} · Caisse`} couleur={o.service_couleur ?? '#64748b'} />
                 </span>
                 <span className="block text-slate-600">n° {o.id} · {formatDateHeure(o.date_operation)} · {o.employe_nom}</span>
                 {o.statut === 'ANNULEE' && <span className="block font-semibold text-negatif">✖ Annulée</span>}
@@ -131,7 +134,7 @@ export default function Operations() {
         <Modale titre={`Opération n° ${detail.id}`} onFermer={() => setDetail(null)}>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
             <dt className="text-slate-500">Type</dt><dd>{detail.type_libelle}</dd>
-            <dt className="text-slate-500">Service</dt><dd><PastilleService nom={detail.service_nom} couleur={detail.service_couleur} /></dd>
+            <dt className="text-slate-500">Service</dt><dd>{detail.service_nom ? <PastilleService nom={detail.service_nom} couleur={detail.service_couleur} /> : 'Caisse (cash)'}</dd>
             <dt className="text-slate-500">Montant</dt><dd className="font-semibold">{formatMontant(detail.montant)}</dd>
             <dt className="text-slate-500">Commission</dt><dd>{formatMontant(detail.commission)}</dd>
             <dt className="text-slate-500">Effet caisse</dt><dd>{formatSigne(detail.effet_caisse)}</dd>
@@ -150,6 +153,10 @@ export default function Operations() {
             <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm">
               Annulée par {detail.annulee_par_nom} le {formatDateHeure(detail.annulee_le)}.<br />
               Motif : {detail.motif_annulation}
+            </p>
+          ) : ['PRET', 'REMBOURSEMENT'].includes(detail.type) ? (
+            <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">
+              Les prêts et remboursements s&apos;annulent depuis la fiche du client (menu « Clients et prêts »).
             </p>
           ) : (
             <form onSubmit={annuler} className="mt-4 space-y-2">

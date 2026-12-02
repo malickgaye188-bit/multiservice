@@ -28,7 +28,7 @@ SUM(CASE type WHEN 'DEPOT' THEN montant WHEN 'RETRAIT' THEN -montant ... END + c
 | Calcul | Fonction | Formule |
 |---|---|---|
 | Solde théorique d'un service | `calculs.solde_service` | départ + retraits − dépôts + approvisionnements − rapatriements |
-| Caisse théorique du point de vente | `calculs.caisse_point_de_vente` | départ + dépôts − retraits + commissions − prêts + remboursements |
+| Caisse théorique du point de vente | `calculs.caisse_point_de_vente` | départ + dépôts − retraits + commissions − prêts + remboursements − approvisionnements + rapatriements |
 | Caisse théorique d'un employé | `calculs.caisse_session` | cash déclaré à l'ouverture + effets de ses opérations |
 | Totaux par service | `calculs.totaux_par_service` | nombre, dépôts, retraits, commissions |
 
@@ -57,8 +57,10 @@ obligatoire (5 caractères minimum). L'opération reste visible, ses effets
 passent à 0, l'ancienne et la nouvelle valeur sont journalisées. Une opération
 déjà annulée, ou située dans une période clôturée, ne peut pas l'être.
 
-## Limite
+## Décision : l'approvisionnement est payé par la caisse
 
-Dans les formules du cahier des charges, l'approvisionnement et le rapatriement
-ne touchent pas la caisse. Si la boutique achète du crédit électronique avec le
-cash du tiroir, il faudra ajouter une sortie de caisse (question posée).
+Le cahier des charges ne faisait pas bouger la caisse lors d'un approvisionnement.
+Le propriétaire a confirmé que la boutique recharge ses services avec le cash
+du tiroir : l'approvisionnement fait donc baisser la caisse, et le rapatriement
+(argent du service rendu en cash) la fait remonter. Un avertissement s'affiche
+si la caisse du point de vente deviendrait négative.

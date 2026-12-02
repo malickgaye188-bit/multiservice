@@ -7,67 +7,14 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.audit.models import JournalAudit
 from apps.caisse import calculs
 from apps.caisse.models import Operation, StatutOperation
-from apps.comptes import totp
 from apps.comptes.models import Role, Utilisateur
 from apps.controle.models import Cloture
-from apps.referentiel.models import BaremeCommission, Service, SoldeDepart
-
-MDP = "x-Motdepasse-1"
-
-
-# ---------- Préparation ------------------------------------------------------------
-
-
-@pytest.fixture
-def depart(pdv, admin, wave):
-    """Situation de départ du jeu de test : caisse 100 000 F, Wave 200 000 F."""
-    aujourd_hui = timezone.localdate()
-    SoldeDepart.objects.create(
-        point_de_vente=pdv, service=None, montant=100_000, date_effet=aujourd_hui, cree_par=admin
-    )
-    SoldeDepart.objects.create(
-        point_de_vente=pdv, service=wave, montant=200_000, date_effet=aujourd_hui, cree_par=admin
-    )
-
-
-def client_de(utilisateur):
-    c = APIClient()
-    c.post("/api/auth/connexion/", {"identifiant": utilisateur.username, "mot_de_passe": MDP}, format="json")
-    if utilisateur.est_admin:
-        utilisateur.refresh_from_db()
-        code = totp.code_pour_pas(utilisateur.totp_secret, totp.pas_courant())
-        c.post("/api/auth/verifier-code/", {"code": code}, format="json")
-    return c
-
-
-@pytest.fixture
-def caissier(employe, depart):
-    c = client_de(employe)
-    assert c.post("/api/caisse/ouvrir/", {"caisse_ouverture": 100_000}, format="json").status_code == 201
-    return c
-
-
-@pytest.fixture
-def client_admin(admin):
-    return client_de(admin)
-
-
-def saisir(client, service, type_="DEPOT", montant=50_000, commission=500, **extra):
-    corps = {
-        "cle_idempotence": str(uuid.uuid4()),
-        "service": service.id,
-        "type": type_,
-        "montant": montant,
-        "commission": commission,
-        **extra,
-    }
-    return client.post("/api/operations/", corps, format="json")
-
+from apps.referentiel.models import BaremeCommission, Service
+from tests.conftest import MDP, client_de, saisir
 
 # ---------- Jeu de test de la section 11 (partie dépôts / retraits) -----------------
 
@@ -243,7 +190,19 @@ def test_approvisionnement_par_admin(client_admin, depart, pdv, wave):
     r = saisir(client_admin, wave, "APPRO", 30_000, 0, point_de_vente=pdv.id)
     assert r.status_code == 201
     assert calculs.solde_service(pdv, wave) == 230_000
-    assert calculs.caisse_point_de_vente(pdv) == 100_000  # la caisse ne bouge pas
+    assert calculs.caisse_point_de_vente(pdv) == 70_000  # payé avec le cash de la caisse
+
+
+def test_rapatriement_rentre_en_caisse(client_admin, depart, pdv, wave):
+    assert saisir(client_admin, wave, "RAPATRIEMENT", 50_000, 0, point_de_vente=pdv.id).status_code == 201
+    assert calculs.solde_service(pdv, wave) == 150_000
+    assert calculs.caisse_point_de_vente(pdv) == 150_000
+
+
+def test_approvisionnement_superieur_a_la_caisse_demande_confirmation(client_admin, depart, pdv, wave):
+    r = saisir(client_admin, wave, "APPRO", 150_000, 0, point_de_vente=pdv.id)
+    assert r.status_code == 409
+    assert any("caisse du point de vente" in a for a in r.data["avertissements"])
 
 
 def test_employe_ne_peut_pas_approvisionner(caissier, wave):

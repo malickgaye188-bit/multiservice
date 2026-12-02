@@ -94,8 +94,8 @@ sauf barèmes et connexions qui suivent leur service.
 |---|---|---|
 | Dépôt | + montant + commission | − montant |
 | Retrait | − montant + commission | + montant |
-| Approvisionnement | 0 | + montant |
-| Rapatriement | 0 | − montant |
+| Approvisionnement | − montant | + montant |
+| Rapatriement | + montant | − montant |
 | Prêt | − montant | 0 |
 | Remboursement | + montant | 0 |
 
@@ -114,8 +114,7 @@ Une opération annulée a un effet nul.
 
 ## Limites connues (étape 1)
 
-- Approvisionnement et rapatriement ne touchent pas la caisse, comme dans la
-  formule du cahier des charges. Si l'approvisionnement est payé en cash depuis
-  la caisse, il faudra le préciser (question ouverte).
+- Décision validée : l'approvisionnement est payé avec le cash de la caisse
+  (et le rapatriement y revient), ce qui complète la formule de caisse.
 - Les barèmes de commission chargés sont fictifs.
 - Les dépenses de la boutique ne sont pas encore gérées.

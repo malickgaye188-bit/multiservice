@@ -60,6 +60,11 @@ export default function AccueilEmploye() {
         <p className="text-sm text-slate-600">Caisse théorique de {utilisateur.prenom}</p>
         <p className="text-3xl font-bold tabular-nums">{formatMontant(caisse.caisse_theorique)}</p>
         <p className="text-sm text-positif">Commissions du jour : + {formatMontant(caisse.commissions)}</p>
+        {(caisse.prets > 0 || caisse.remboursements > 0) && (
+          <p className="text-sm text-slate-600">
+            Prêts accordés : − {formatMontant(caisse.prets)} · Remboursements reçus : + {formatMontant(caisse.remboursements)}
+          </p>
+        )}
       </section>
 
       <Carte titre="Nouvelle opération">
@@ -90,7 +95,7 @@ export default function AccueilEmploye() {
               <li key={o.id} className={`flex items-center justify-between gap-2 py-2 text-sm ${o.statut === 'ANNULEE' ? 'text-slate-400 line-through' : ''}`}>
                 <span className="min-w-0">
                   <span className="mr-2 tabular-nums text-slate-500">{formatHeure(o.date_operation)}</span>
-                  <PastilleService nom={`${o.type_libelle} ${o.service_nom}`} couleur={o.service_couleur} />
+                  <PastilleService nom={o.service_nom ? `${o.type_libelle} ${o.service_nom}` : o.type_libelle} couleur={o.service_couleur ?? '#64748b'} />
                   {o.statut === 'ANNULEE' && <span className="ml-2 no-underline">(annulée)</span>}
                 </span>
                 <span className="shrink-0 font-semibold tabular-nums">{formatMontant(o.montant)}</span>
