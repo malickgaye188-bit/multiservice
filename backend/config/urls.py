@@ -22,6 +22,7 @@ urlpatterns = [
     path("api/", include("apps.credits.urls")),
     path("api/", include("apps.controle.urls")),
     path("api/", include("apps.bilans.urls")),
+    path("api/", include("apps.audit.urls")),
 ]
 
 # Interface d'administration Django de secours : sans double authentification,

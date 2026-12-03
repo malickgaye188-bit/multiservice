@@ -146,3 +146,4 @@ Le détail se trouve dans :
 - [docs/conception/operations-et-calculs.md](docs/conception/operations-et-calculs.md)
 - [docs/conception/credits-clients.md](docs/conception/credits-clients.md)
 - [docs/conception/bilans-et-clotures.md](docs/conception/bilans-et-clotures.md)
+- [docs/conception/tableau-de-bord-alertes-audit.md](docs/conception/tableau-de-bord-alertes-audit.md)

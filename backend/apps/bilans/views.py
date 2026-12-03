@@ -20,7 +20,7 @@ from apps.audit.services import journaliser
 from apps.comptes.permissions import EstAdminOuGerant
 from apps.referentiel.models import PointDeVente
 
-from . import calculs, exports
+from . import calculs, exports, tableau_de_bord
 from .periodes import PeriodeInvalide, periode
 
 
@@ -41,6 +41,12 @@ def lire_demande(request):
     except PeriodeInvalide as e:
         raise ValidationError({"periode": str(e)}) from e
 
+    return per, lire_point_de_vente(request)
+
+
+def lire_point_de_vente(request):
+    """Point de vente demandé ; le gérant est toujours ramené au sien."""
+    p = request.query_params
     u = request.user
     pdv = None
     if p.get("point_de_vente"):
@@ -52,7 +58,7 @@ def lire_demande(request):
         if pdv is not None and pdv.pk != u.point_de_vente_id:
             raise PermissionDenied("Vous ne pouvez consulter que votre point de vente.")
         pdv = u.point_de_vente
-    return per, pdv
+    return pdv
 
 
 class BilanView(APIView):
@@ -82,3 +88,12 @@ class ExportBilanView(APIView):
         reponse = HttpResponse(contenu, content_type=mime)
         reponse["Content-Disposition"] = f'attachment; filename="{exports.nom_fichier(b, type_fichier)}"'
         return reponse
+
+
+class TableauDeBordView(APIView):
+    """GET /api/tableau-de-bord/[?point_de_vente=] : la situation en direct (rafraîchie par React)."""
+
+    permission_classes = [EstAdminOuGerant]
+
+    def get(self, request):
+        return Response(tableau_de_bord.situation(lire_point_de_vente(request)))

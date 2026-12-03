@@ -117,7 +117,14 @@ class Command(BaseCommand):
         services = {}
         for ordre, (nom, code, couleur) in enumerate(SERVICES, start=1):
             service, _ = Service.objects.get_or_create(
-                code=code, defaults={"nom": nom, "couleur": couleur, "ordre": ordre, "seuil_alerte_solde": 25_000}
+                code=code,
+                defaults={
+                    "nom": nom,
+                    "couleur": couleur,
+                    "ordre": ordre,
+                    # Seuil d'alerte seulement pour les services qui ont un solde de départ.
+                    "seuil_alerte_solde": 25_000 if code in SOLDES_DEPART else 0,
+                },
             )
             services[code] = service
             ConnexionService.objects.get_or_create(

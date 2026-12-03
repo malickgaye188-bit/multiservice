@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.audit.services import journaliser
+from apps.controle import alertes
 from apps.controle.calculs import lignes_ecart
 from apps.controle.models import Alerte, Controle, NiveauAlerte, TypeAlerte
 from apps.controle.services import verifier_periode_ouverte
@@ -154,6 +155,7 @@ def enregistrer_operation(utilisateur, donnees: dict, request=None) -> tuple[Ope
             return deja, False
         raise
     journaliser(request, "CREATION", "operations", op.pk, nouvelle=instantane_operation(op))
+    alertes.apres_operation(op)
     return op, True
 
 
@@ -183,6 +185,7 @@ def annuler_operation(
     op.motif_annulation = motif
     op.save()
     journaliser(request, "ANNULATION", "operations", op.pk, ancienne=avant, nouvelle=instantane_operation(op))
+    alertes.apres_annulation(op)
     return op
 
 

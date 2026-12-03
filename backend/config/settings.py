@@ -206,3 +206,8 @@ DERRIERE_PROXY = env_bool("DERRIERE_PROXY", False)
 # --------------------------------------------------------------------------
 # Devise unique : franc CFA (XOF). Tous les montants sont des ENTIERS.
 DEVISE = "XOF"
+
+# Alerte « annulations répétées » : à partir de N opérations d'un employé annulées le même jour.
+ALERTE_ANNULATIONS_MAX = int(os.environ.get("ALERTE_ANNULATIONS_MAX", "3"))
+# Le tableau de bord se rafraîchit tout seul toutes les N secondes (lu par React via /api/tableau-de-bord/).
+TABLEAU_DE_BORD_RAFRAICHISSEMENT_SECONDES = int(os.environ.get("TABLEAU_DE_BORD_RAFRAICHISSEMENT_SECONDES", "15"))
